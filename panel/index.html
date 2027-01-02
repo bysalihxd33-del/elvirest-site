@@ -5,14 +5,22 @@
 <body><div style="text-align:center"><div class="y"></div><p>Panel yükleniyor…</p></div>
 <script>
 (function(){
-  var N='https://blackprens.app.n8n.cloud/webhook/elvirest';
-  function yedek(){location.replace(N)}
-  var zaman=setTimeout(yedek,12000);
-  fetch(N,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
-    clearTimeout(zaman);
-    h=h.split("location.origin+'/webhook/elvirest-api'").join("'https://blackprens.app.n8n.cloud/webhook/elvirest-api'");
-    if(h.indexOf("'https://blackprens.app.n8n.cloud/webhook/elvirest-api'")<0){yedek();return}
-    document.open();document.write(h);document.close();
-  }).catch(yedek);
+  var N='https://blackprens.app.n8n.cloud/webhook/elvirest',A="'https://blackprens.app.n8n.cloud/webhook/elvirest-api'",deneme=0;
+  // n8n adresine yönlendirme yapma: o sayfada giriş "Bağlantı hatası" verir. Burada kal, yeniden dene.
+  function olmadi(){
+    if(++deneme<3){document.querySelector('p').textContent='Bağlantı yavaş, tekrar deneniyor…';setTimeout(yukle,1500);return}
+    document.querySelector('.y').style.display='none';
+    document.querySelector('p').innerHTML='Panel şu an açılamadı.<br>İnternetinizi kontrol edip <a href="/panel/">tekrar deneyin</a>.';
+  }
+  function yukle(){
+    var k=window.AbortController?new AbortController():null,z=setTimeout(function(){k&&k.abort()},25000);
+    fetch(N,{cache:'no-store',signal:k?k.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+      clearTimeout(z);
+      h=h.split("location.origin+'/webhook/elvirest-api'").join(A);
+      if(h.indexOf(A)<0)throw 0;
+      document.open();document.write(h);document.close();
+    }).catch(function(){clearTimeout(z);olmadi()});
+  }
+  yukle();
 })();
 </script></body></html>
